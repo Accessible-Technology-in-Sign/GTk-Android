@@ -120,7 +120,7 @@ class LiteRTPopsignIsolatedSLR(
         interpreter.allocateTensors()
     }
 
-    private val modelInputTensor = TensorBuffer.createFixedSize(intArrayOf(1, 60, 21 * 2, 1), DataType.FLOAT32)
+    private val modelInputTensor = TensorBuffer.createFixedSize(intArrayOf(1, 150, 21 * 2, 1), DataType.FLOAT32)
     private val modelOutputTensor = TensorBuffer.createFixedSize(interpreter.getOutputTensor(0).shape(), DataType.FLOAT32)
 
     override fun run(input: PopsignIsolatedSLRInput) {

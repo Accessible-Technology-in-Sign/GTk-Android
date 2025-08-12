@@ -58,7 +58,7 @@ const val HAND_LANDMARK_SHADER = """
             scale.x = imageAspect / viewAspect;
             adjustedUV.x = (uv.x - 0.5) / scale.x + 0.5;
         } else {
-            scale.y = screenAspect / viewAspect;
+            scale.y = viewAspect / imageAspect;
             adjustedUV.y = (uv.y - 0.5) / scale.y + 0.5;
         }
         

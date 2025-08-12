@@ -11,20 +11,30 @@ import edu.gatech.ccg.slrgtk.model.MPHands
 import edu.gatech.ccg.slrgtk.model.MPVisionInput
 import edu.gatech.ccg.slrgtk.model.PopsignIsolatedSLRInput
 import edu.gatech.ccg.slrgtk.system.Buffer
+import edu.gatech.ccg.slrgtk.system.DefaultFillerDefinitions
 import java.io.File
 
 @ExperimentalCamera2Interop
 class LiteRTTestEngine(activity: Activity) {
     var camera: StreamCameraX = StreamCameraX()
     var mp: MPHands = MPHands(activity)
-    var buffer: Buffer<HandLandmarkerResult> = Buffer()
+    var buffer: Buffer<HandLandmarkerResult> = Buffer(DefaultFillerDefinitions<HandLandmarkerResult>().capacityFiller(bufferWindow))
+
+    companion object {
+//        private val tflite = "563-double-lstm-120-cpu.tflite"
+//        private val signList = "signsList.txt"
+//        private val bufferWindow = 60
+        private val tflite = "rohit-fs.tflite"
+        private val signList = "rohit-fs-signList.txt"
+        private val bufferWindow = 150
+    }
     var predictor = LiteRTPopsignIsolatedSLR(
-        activity.assets.open("563-double-lstm-120-cpu.tflite").let { input ->
+        activity.assets.open(tflite).let { input ->
             File.createTempFile("model", ".tflite").apply {
                 deleteOnExit()
                 outputStream().use { output -> input.copyTo(output) }
             }
-        },        activity.assets.open("signsList.txt").bufferedReader().readLines()
+        },        activity.assets.open(signList).bufferedReader().readLines()
     )
     init {
         requestCameraPermission(activity)
@@ -51,9 +61,15 @@ class LiteRTTestEngine(activity: Activity) {
         }
         predictor.addCallback("ResultPrinter") {
             result ->
-
-            Log.d("Sign Prediction", "$result")
+            Log.d("Sign Prediction", result.classes[result.probabilities.argmax()])
         }
         camera.poll(activity)
     }
+}
+
+fun <T : Comparable<T>> Iterable<T>.argmax(): Int {
+    return withIndex().maxBy { it.value }.index
+}
+fun FloatArray.argmax(): Int {
+    return toList().argmax()
 }
